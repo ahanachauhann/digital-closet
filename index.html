@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Digital Closet</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" />
+<style>
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f4ef;
+    --color-background-tertiary: #faf9f5;
+    --color-text-primary: #1a1a1a;
+    --color-text-secondary: #6b6b6b;
+    --color-text-tertiary: #9a9a9a;
+    --color-text-success: #0f6e56;
+    --color-text-danger: #a32d2d;
+    --color-border-tertiary: rgba(0, 0, 0, 0.1);
+    --color-border-secondary: rgba(0, 0, 0, 0.2);
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background-primary: #1f1e1c;
+      --color-background-secondary: #2a2927;
+      --color-background-tertiary: #181816;
+      --color-text-primary: #f0efea;
+      --color-text-secondary: #a8a8a3;
+      --color-text-tertiary: #707070;
+      --color-border-tertiary: rgba(255, 255, 255, 0.1);
+      --color-border-secondary: rgba(255, 255, 255, 0.2);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-background-tertiary);
+    color: var(--color-text-primary);
+    margin: 0;
+    padding: 2rem 1rem;
+    line-height: 1.6;
+  }
+  .container { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 500; margin: 0 0 1.5rem; }
+  input[type="text"], select {
+    height: 36px;
+    padding: 0 10px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  input[type="file"] { font-size: 13px; }
+  button { font-family: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+</style>
+</head>
+<body>
+<div class="container">
+<h1><i class="ti ti-hanger" aria-hidden="true"></i> Digital Closet</h1>
+
+<div style="display: flex; gap: 8px; margin-bottom: 1.5rem; border-bottom: 0.5px solid var(--color-border-tertiary);">
+  <button id="tab-closet" class="tab-btn" style="background: transparent; border: none; padding: 10px 16px; font-size: 14px; font-weight: 500; color: var(--color-text-primary); border-bottom: 2px solid var(--color-text-primary); border-radius: 0; cursor: pointer;">
+    <i class="ti ti-hanger" aria-hidden="true" style="font-size: 16px; vertical-align: -2px; margin-right: 6px;"></i>My closet
+  </button>
+  <button id="tab-generator" class="tab-btn" style="background: transparent; border: none; padding: 10px 16px; font-size: 14px; font-weight: 400; color: var(--color-text-secondary); border-bottom: 2px solid transparent; border-radius: 0; cursor: pointer;">
+    <i class="ti ti-sparkles" aria-hidden="true" style="font-size: 16px; vertical-align: -2px; margin-right: 6px;"></i>Outfit generator
+  </button>
+  <button id="tab-saved" class="tab-btn" style="background: transparent; border: none; padding: 10px 16px; font-size: 14px; font-weight: 400; color: var(--color-text-secondary); border-bottom: 2px solid transparent; border-radius: 0; cursor: pointer;">
+    <i class="ti ti-bookmark" aria-hidden="true" style="font-size: 16px; vertical-align: -2px; margin-right: 6px;"></i>Saved outfits <span id="saved-count" style="font-size: 12px; color: var(--color-text-tertiary);"></span>
+  </button>
+</div>
+
+<div id="panel-closet">
+  <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1.25rem;">
+    <p style="font-size: 14px; font-weight: 500; margin: 0 0 12px;">Add a new item</p>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+      <div style="flex: 1; min-width: 140px;">
+        <label style="font-size: 12px; color: var(--color-text-secondary); display: block; margin-bottom: 4px;">Photo</label>
+        <input type="file" id="file-input" accept="image/*" style="width: 100%;" />
+      </div>
+      <div style="min-width: 140px;">
+        <label style="font-size: 12px; color: var(--color-text-secondary); display: block; margin-bottom: 4px;">Category</label>
+        <select id="category-select" style="width: 100%;">
+          <option value="top">Top</option>
+          <option value="bottom">Bottom</option>
+          <option value="shoes">Shoes</option>
+          <option value="outerwear">Outerwear</option>
+          <option value="accessory">Accessory</option>
+        </select>
+      </div>
+      <div style="min-width: 120px;">
+        <label style="font-size: 12px; color: var(--color-text-secondary); display: block; margin-bottom: 4px;">Name (optional)</label>
+        <input type="text" id="name-input" placeholder="Blue jeans" style="width: 100%;" />
+      </div>
+      <button id="add-btn" style="background: var(--color-text-primary); color: var(--color-background-primary); border: none; padding: 8px 16px; border-radius: var(--border-radius-md); font-size: 13px; font-weight: 500; cursor: pointer;">
+        <i class="ti ti-plus" aria-hidden="true" style="font-size: 14px; vertical-align: -2px;"></i> Add
+      </button>
+    </div>
+    <p id="add-status" style="font-size: 12px; color: var(--color-text-secondary); margin: 8px 0 0; min-height: 16px;"></p>
+  </div>
+
+  <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem;" id="filter-row">
+    <button class="filter-btn" data-filter="all" style="background: var(--color-text-primary); color: var(--color-background-primary); border: 0.5px solid var(--color-text-primary); padding: 4px 12px; border-radius: var(--border-radius-md); font-size: 12px; cursor: pointer;">All</button>
+    <button class="filter-btn" data-filter="top" style="background: transparent; border: 0.5px solid var(--color-border-secondary); padding: 4px 12px; border-radius: var(--border-radius-md); font-size: 12px; cursor: pointer; color: var(--color-text-primary);">Tops</button>
+    <button class="filter-btn" data-filter="bottom" style="background: transparent; border: 0.5px solid var(--color-border-secondary); padding: 4px 12px; border-radius: var(--border-radius-md); font-size: 12px; cursor: pointer; color: var(--color-text-primary);">Bottoms</button>
+    <button class="filter-btn" data-filter="shoes" style="background: transparent; border: 0.5px solid var(--color-border-secondary); padding: 4px 12px; border-radius: var(--border-radius-md); font-size: 12px; cursor: pointer; color: var(--color-text-primary);">Shoes</button>
+    <button class="filter-btn" data-filter="outerwear" style="background: transparent; border: 0.5px solid var(--color-border-secondary); padding: 4px 12px; border-radius: var(--border-radius-md); font-size: 12px; cursor: pointer; color: var(--color-text-primary);">Outerwear</button>
+    <button class="filter-btn" data-filter="accessory" style="background: transparent; border: 0.5px solid var(--color-border-secondary); padding: 4px 12px; border-radius: var(--border-radius-md); font-size: 12px; cursor: pointer; color: var(--color-text-primary);">Accessories</button>
+  </div>
+
+  <div id="closet-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px;"></div>
+</div>
+
+<div id="panel-generator" style="display: none;">
+  <div style="text-align: center; margin-bottom: 1.25rem;">
+    <button id="generate-btn" style="background: var(--color-text-primary); color: var(--color-background-primary); border: none; padding: 10px 24px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 500; cursor: pointer;">
+      <i class="ti ti-dice" aria-hidden="true" style="font-size: 16px; vertical-align: -2px; margin-right: 4px;"></i>Generate random outfit
+    </button>
+  </div>
+  <div id="outfit-display" style="background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 1.5rem; min-height: 200px;">
+    <p style="text-align: center; color: var(--color-text-tertiary); font-size: 14px; margin: 2rem 0;">Click generate to create an outfit from your closet</p>
+  </div>
+  <div id="outfit-actions" style="display: none; margin-top: 1rem; gap: 8px; justify-content: center;">
+    <button id="save-outfit-btn" style="background: var(--color-text-primary); color: var(--color-background-primary); border: none; padding: 8px 16px; border-radius: var(--border-radius-md); font-size: 13px; font-weight: 500; cursor: pointer;">
+      <i class="ti ti-bookmark" aria-hidden="true" style="font-size: 14px; vertical-align: -2px;"></i> Save outfit
+    </button>
+    <button id="regenerate-btn" style="background: transparent; border: 0.5px solid var(--color-border-secondary); padding: 8px 16px; border-radius: var(--border-radius-md); font-size: 13px; cursor: pointer; color: var(--color-text-primary);">
+      <i class="ti ti-refresh" aria-hidden="true" style="font-size: 14px; vertical-align: -2px;"></i> Regenerate
+    </button>
+  </div>
+  <p id="save-status" style="text-align: center; font-size: 12px; color: var(--color-text-success); margin-top: 8px; min-height: 16px;"></p>
+</div>
+
+<div id="panel-saved" style="display: none;">
+  <div id="saved-grid" style="display: grid; gap: 12px;"></div>
+</div>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY_ITEMS = 'closet:items';
+  const STORAGE_KEY_OUTFITS = 'closet:outfits';
+  const CATEGORY_LABELS = {
+    top: 'Top', bottom: 'Bottom', shoes: 'Shoes',
+    outerwear: 'Outerwear', accessory: 'Accessory'
+  };
+
+  let items = [];
+  let outfits = [];
+  let currentOutfit = null;
+  let activeFilter = 'all';
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_ITEMS);
+      items = raw ? JSON.parse(raw) : [];
+    } catch (e) { items = []; }
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_OUTFITS);
+      outfits = raw ? JSON.parse(raw) : [];
+    } catch (e) { outfits = []; }
+    renderCloset();
+    renderSaved();
+  }
+
+  function saveItems() {
+    try { localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(items)); }
+    catch (e) { setStatus('add-status', 'Storage full. Try removing items.', true); }
+  }
+
+  function saveOutfits() {
+    try { localStorage.setItem(STORAGE_KEY_OUTFITS, JSON.stringify(outfits)); }
+    catch (e) {}
+  }
+
+  function setStatus(id, msg, isError) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = isError ? 'var(--color-text-danger)' : 'var(--color-text-success)';
+    setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 3000);
+  }
+
+  function fileToDataURL(file, maxDim) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const ratio = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.75));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderCloset() {
+    const grid = document.getElementById('closet-grid');
+    const filtered = activeFilter === 'all' ? items : items.filter(i => i.category === activeFilter);
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--color-text-tertiary); font-size: 14px; padding: 2rem 0;">' +
+        (items.length === 0 ? 'Your closet is empty. Add your first item above.' : 'No items in this category.') + '</p>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(item => `
+      <div style="background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); overflow: hidden;">
+        <div style="aspect-ratio: 1; background: var(--color-background-secondary);">
+          <img src="${item.image}" alt="${item.name || CATEGORY_LABELS[item.category]}" style="width: 100%; height: 100%; object-fit: cover;" />
+        </div>
+        <div style="padding: 8px 10px;">
+          <p style="font-size: 13px; font-weight: 500; margin: 0 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.name || CATEGORY_LABELS[item.category]}</p>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--color-background-secondary); color: var(--color-text-secondary);">${CATEGORY_LABELS[item.category]}</span>
+            <button class="delete-item" data-id="${item.id}" aria-label="Delete item" style="background: transparent; border: none; padding: 2px; cursor: pointer; color: var(--color-text-tertiary); font-size: 14px;">
+              <i class="ti ti-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('.delete-item').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = e.currentTarget.dataset.id;
+        items = items.filter(i => i.id !== id);
+        saveItems();
+        renderCloset();
+      });
+    });
+  }
+
+  function pickRandom(category) {
+    const candidates = items.filter(i => i.category === category);
+    if (candidates.length === 0) return null;
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  function generateOutfit() {
+    const top = pickRandom('top');
+    const bottom = pickRandom('bottom');
+    const shoes = pickRandom('shoes');
+
+    if (!top || !bottom || !shoes) {
+      const missing = [];
+      if (!top) missing.push('a top');
+      if (!bottom) missing.push('a bottom');
+      if (!shoes) missing.push('shoes');
+      document.getElementById('outfit-display').innerHTML =
+        `<p style="text-align: center; color: var(--color-text-secondary); font-size: 14px; margin: 2rem 0;">Add at least ${missing.join(', ')} to your closet to generate an outfit.</p>`;
+      document.getElementById('outfit-actions').style.display = 'none';
+      currentOutfit = null;
+      return;
+    }
+
+    const outerwear = pickRandom('outerwear');
+    const accessory = pickRandom('accessory');
+    const pieces = [top, bottom, shoes];
+    if (outerwear && Math.random() > 0.5) pieces.push(outerwear);
+    if (accessory && Math.random() > 0.5) pieces.push(accessory);
+
+    currentOutfit = pieces;
+    renderOutfit(pieces);
+  }
+
+  function renderOutfit(pieces) {
+    const display = document.getElementById('outfit-display');
+    display.innerHTML = `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px;">
+        ${pieces.map(p => `
+          <div style="background: var(--color-background-primary); border-radius: var(--border-radius-md); overflow: hidden; border: 0.5px solid var(--color-border-tertiary);">
+            <div style="aspect-ratio: 1; background: var(--color-background-secondary);">
+              <img src="${p.image}" alt="${p.name || CATEGORY_LABELS[p.category]}" style="width: 100%; height: 100%; object-fit: cover;" />
+            </div>
+            <div style="padding: 6px 8px;">
+              <p style="font-size: 12px; font-weight: 500; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.name || CATEGORY_LABELS[p.category]}</p>
+              <p style="font-size: 11px; color: var(--color-text-secondary); margin: 2px 0 0;">${CATEGORY_LABELS[p.category]}</p>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('outfit-actions').style.display = 'flex';
+  }
+
+  function renderSaved() {
+    const grid = document.getElementById('saved-grid');
+    document.getElementById('saved-count').textContent = outfits.length > 0 ? `(${outfits.length})` : '';
+
+    if (outfits.length === 0) {
+      grid.innerHTML = '<p style="text-align: center; color: var(--color-text-tertiary); font-size: 14px; padding: 2rem 0;">No saved outfits yet. Generate one and save it!</p>';
+      return;
+    }
+
+    grid.innerHTML = outfits.slice().reverse().map(outfit => `
+      <div style="background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <p style="font-size: 13px; font-weight: 500; margin: 0;">Outfit · ${new Date(outfit.savedAt).toLocaleDateString()}</p>
+          <button class="delete-outfit" data-id="${outfit.id}" aria-label="Delete outfit" style="background: transparent; border: none; padding: 2px; cursor: pointer; color: var(--color-text-tertiary); font-size: 14px;">
+            <i class="ti ti-trash" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px;">
+          ${outfit.pieces.map(p => `
+            <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); overflow: hidden;">
+              <div style="aspect-ratio: 1;">
+                <img src="${p.image}" alt="${p.name || CATEGORY_LABELS[p.category]}" style="width: 100%; height: 100%; object-fit: cover;" />
+              </div>
+              <p style="font-size: 11px; padding: 4px 6px; margin: 0; text-align: center; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${CATEGORY_LABELS[p.category]}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('.delete-outfit').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = e.currentTarget.dataset.id;
+        outfits = outfits.filter(o => o.id !== id);
+        saveOutfits();
+        renderSaved();
+      });
+    });
+  }
+
+  function switchTab(name) {
+    ['closet', 'generator', 'saved'].forEach(t => {
+      const btn = document.getElementById('tab-' + t);
+      const panel = document.getElementById('panel-' + t);
+      if (t === name) {
+        btn.style.color = 'var(--color-text-primary)';
+        btn.style.fontWeight = '500';
+        btn.style.borderBottomColor = 'var(--color-text-primary)';
+        panel.style.display = 'block';
+      } else {
+        btn.style.color = 'var(--color-text-secondary)';
+        btn.style.fontWeight = '400';
+        btn.style.borderBottomColor = 'transparent';
+        panel.style.display = 'none';
+      }
+    });
+  }
+
+  document.getElementById('tab-closet').addEventListener('click', () => switchTab('closet'));
+  document.getElementById('tab-generator').addEventListener('click', () => switchTab('generator'));
+  document.getElementById('tab-saved').addEventListener('click', () => switchTab('saved'));
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      activeFilter = e.currentTarget.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        if (b.dataset.filter === activeFilter) {
+          b.style.background = 'var(--color-text-primary)';
+          b.style.color = 'var(--color-background-primary)';
+          b.style.borderColor = 'var(--color-text-primary)';
+        } else {
+          b.style.background = 'transparent';
+          b.style.color = 'var(--color-text-primary)';
+          b.style.borderColor = 'var(--color-border-secondary)';
+        }
+      });
+      renderCloset();
+    });
+  });
+
+  document.getElementById('add-btn').addEventListener('click', async () => {
+    const fileInput = document.getElementById('file-input');
+    const category = document.getElementById('category-select').value;
+    const name = document.getElementById('name-input').value.trim();
+
+    if (!fileInput.files || fileInput.files.length === 0) {
+      setStatus('add-status', 'Please choose a photo first.', true);
+      return;
+    }
+    const file = fileInput.files[0];
+    if (!file.type.startsWith('image/')) {
+      setStatus('add-status', 'File must be an image.', true);
+      return;
+    }
+    try {
+      setStatus('add-status', 'Processing image...', false);
+      const dataUrl = await fileToDataURL(file, 400);
+      items.push({
+        id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+        image: dataUrl, category, name, addedAt: Date.now()
+      });
+      saveItems();
+      fileInput.value = '';
+      document.getElementById('name-input').value = '';
+      setStatus('add-status', 'Item added.', false);
+      renderCloset();
+    } catch (e) {
+      setStatus('add-status', 'Could not process image.', true);
+    }
+  });
+
+  document.getElementById('generate-btn').addEventListener('click', generateOutfit);
+  document.getElementById('regenerate-btn').addEventListener('click', generateOutfit);
+
+  document.getElementById('save-outfit-btn').addEventListener('click', () => {
+    if (!currentOutfit) return;
+    outfits.push({
+      id: 'outfit_' + Date.now(),
+      pieces: currentOutfit,
+      savedAt: Date.now()
+    });
+    saveOutfits();
+    setStatus('save-status', 'Outfit saved!', false);
+    renderSaved();
+  });
+
+  loadData();
+})();
+</script>
+</body>
+</html>
